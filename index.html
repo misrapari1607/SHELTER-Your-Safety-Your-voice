@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHELTER - Never Alone. Always Protected. (Prototype v0.2)</title>
+<style>
+*{box-sizing:border-box}
+:root{--purple:#c2185b;--lav:#fde7f1;--pink:#fff0f6;--bg:#fffafc;--card:#fff;--text:#3a1a2c;--muted:#8a5a73;--border:#f3c6d9;--red:#c62828;--green:#2e7d32;--amber:#9a5b00;--nav:#fff;--onp:#fff}
+body.dark{--purple:#c3aef0;--lav:#2b2140;--pink:#2b2140;--bg:#15101f;--card:#221a2f;--text:#f3effa;--muted:#bdb0d0;--border:#3a2e50;--nav:#1c1528;--onp:#15101f;--red:#ff8a8a;--green:#8be3a0;--amber:#ffd27a}
+body.hc{--purple:#ffff00;--lav:#000;--pink:#000;--bg:#000;--card:#000;--text:#fff;--muted:#fff;--border:#fff;--nav:#000;--onp:#000;--red:#ff5252;--green:#00ff6a;--amber:#ffd600}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:17px;padding-bottom:110px}
+header{background:linear-gradient(135deg,#e91e63,#f48fb1);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+body.hc header{background:#000;border-bottom:3px solid #ff0}
+header h1{margin:0;font-size:22px;letter-spacing:2px}
+header small{opacity:.9}
+.pill{background:#ffffff33;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
+main{max-width:760px;margin:0 auto;padding:6px 14px}
+.screen{display:none}
+.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0000000a}
+body.hc .card{box-shadow:none;border-width:2px}
+.center{text-align:center}
+.sos-big{width:190px;height:190px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#ff6b6b,var(--red));color:#fff;font-size:40px;font-weight:800;letter-spacing:2px;box-shadow:0 10px 30px #c6282866;cursor:pointer;user-select:none;touch-action:none;transition:transform .15s}
+.holding{transform:scale(.96);outline:4px solid var(--red)}
+.gsos{position:fixed;right:18px;bottom:96px;width:72px;height:72px;border-radius:50%;border:none;background:var(--red);color:#fff;font-weight:800;box-shadow:0 6px 18px #c6282877;z-index:6;touch-action:none;user-select:none;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid var(--border);display:flex;z-index:6}
+.nav button{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;padding:8px 0;cursor:pointer;font-size:12px}
+.nav button span.ic{font-size:20px}
+.nav button.on{color:var(--purple);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}}
+.tile{margin:0;padding:12px}
+.tile small{color:var(--muted);display:block;margin-bottom:4px}
+.qa{text-align:center;font:inherit;color:var(--text);cursor:pointer;padding:14px 8px;margin:0;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:14px;font-weight:600}
+.qa span{font-size:26px}
+.btn{background:var(--purple);color:var(--onp);border:none;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;margin:4px 2px}
+.btn.ghost{background:transparent;color:var(--purple);border:2px solid var(--purple)}
+.btn.danger{background:var(--red);color:#fff}
+.link{background:none;border:none;color:var(--purple);font:inherit;text-decoration:underline;cursor:pointer;padding:2px 4px}
+input,select,textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);width:100%;margin:6px 0}
+label{display:block;margin:8px 0;font-weight:600}
+label.inl{display:flex;align-items:center;gap:8px;font-weight:400}
+label.inl input{width:auto;margin:0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+.row input{flex:1;min-width:140px;width:auto}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--purple);border-radius:12px;overflow:hidden;margin:10px 0}
+.seg button{flex:1 1 auto;padding:10px 12px;background:transparent;border:none;color:var(--purple);font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--purple);color:var(--onp)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--lav);color:var(--text)}
+.badge.red{background:#fde7e7;color:#b71c1c}
+.badge.green{background:#e6f4ea;color:#1b5e20}
+.badge.amber{background:#fff4dc;color:#7a4a00}
+.badge.purple{background:#efe6fb;color:#4a1d7a}
+body.dark .badge.red{background:#4a1a1a;color:#ffb4b4}
+body.dark .badge.green{background:#1d3a24;color:#b9f0c6}
+body.dark .badge.amber{background:#4a3510;color:#ffe2a6}
+body.dark .badge.purple{background:#33204f;color:#e2d4ff}
+body.hc .badge{background:#000;color:#fff;border:2px solid #fff}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);word-break:break-all}
+.pre{white-space:pre-line}
+.demo{font-size:13px;color:var(--muted);text-align:center}
+.tip{background:var(--pink);border-color:transparent}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}
+.log{padding-left:18px;margin:0}
+.log li{margin:6px 0}
+.big .xl{font-size:28px;font-weight:700;margin:6px 0;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:var(--lav);color:var(--text);border:1px solid var(--border);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.bubble{padding:10px 14px;border-radius:14px;margin:6px 0;max-width:88%}
+.bubble.ai{background:var(--lav)}
+.bubble.me{background:var(--purple);color:var(--onp);margin-left:auto}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.photos img{width:100%;border-radius:10px;display:block}
+.photos figcaption{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#222;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.3s;z-index:10;max-width:90%;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:#0b0712f2;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;text-align:center;padding:20px}
+.overlay.on{display:flex}
+.overlay .btn{background:#fff;color:#000}
+.item{border-left:4px solid var(--purple)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>SHELTER</h1><small>Never Alone. Always Protected.</small></div>
+  <select id="uilang" aria-label="App language" onchange="setUILang(this.value)" style="width:auto;margin:0;padding:6px 8px;font-size:13px;border-radius:10px"></select>
+</header>
+
+<main>
+  <section class="screen" id="s-home"></section>
+  <section class="screen" id="s-sos"></section>
+  <section class="screen" id="s-voice"></section>
+  <section class="screen" id="s-translate"></section>
+  <section class="screen" id="s-ai"></section>
+  <section class="screen" id="s-snap"></section>
+  <section class="screen" id="s-vault"></section>
+  <section class="screen" id="s-journey"></section>
+  <section class="screen" id="s-nearby"></section>
+  <section class="screen" id="s-community"></section>
+  <section class="screen" id="s-fake"></section>
+  <section class="screen" id="s-profile"></section>
+  <section class="screen" id="s-child"></section>
+  <section class="screen" id="s-shadow"></section>
+  <section class="screen" id="s-route"></section>
+  <section class="screen" id="s-pulse"></section>
+  <section class="screen" id="s-medical"></section>
+  <section class="screen" id="s-recovery"></section>
+  <section class="screen" id="s-legal"></section>
+  <section class="screen" id="s-academy"></section>
+  <section class="screen" id="s-drill"></section>
+  <section class="screen" id="s-pin"></section>
+  <section class="screen" id="s-handover"></section>
+  <section class="screen" id="s-features"></section>
+</main>
+
+<button id="gsos" class="gsos" data-fn="holdSOS" data-ms="1500" aria-label="SOS: press and hold for 1.5 seconds">SOS</button>
+
+<nav class="nav">
+  <button data-nav="home" onclick="show('home')"><span class="ic">🏠</span><span class="lbl">Home</span></button>
+  <button data-nav="journey" onclick="show('journey')"><span class="ic">🧭</span><span class="lbl">Journey</span></button>
+  <button data-nav="ai" onclick="show('ai')"><span class="ic">💜</span><span class="lbl">AI Friend</span></button>
+  <button data-nav="community" onclick="show('community')"><span class="ic">👥</span><span class="lbl">Community</span></button>
+  <button data-nav="profile" onclick="show('profile')"><span class="ic">👤</span><span class="lbl">Profile</span></button>
+</nav>
+
+<div id="toast" class="toast"></div>
+<div id="fake-overlay" class="overlay"></div>
+<div id="modal" class="overlay"></div>
+
+<script>
+/* ================= APP LANGUAGE (UI strings) ================= */
+const UI_CODES=['en','hi','mr','bn','ta','te','gu','kn','ml','pa'];
+const UI={
+  nav_home:['Home','होम','मुख्यपृष्ठ','হোম','முகப்பு','హోమ్','હોમ','ಮುಖಪುಟ','ഹോം','ਹੋਮ'],
+  nav_journey:['Journey','यात्रा','प्रवास','যাত্রা','பயணம்','ప్రయాణం','યાત્રા','ಪ್ರಯಾಣ','യാത്ര','ਸਫ਼ਰ'],
+  nav_ai:['AI Friend','AI मित्र','AI मित्र','AI বন্ধু','AI நண்பர்','AI స్నేహితుడు','AI મિત્ર','AI ಸ್ನೇಹಿತ','AI സുഹൃത്ത്','AI ਦੋਸਤ'],
+  nav_community:['Community','समुदाय','समुदाय','সম্প্রদায়','சமூகம்','సమాజం','સમુદાય','ಸಮುದಾಯ','സമൂഹം','ਭਾਈਚਾਰਾ'],
+  nav_profile:['Profile','प्रोफ़ाइल','प्रोफाइल','প্রোফাইল','சுயவிவரம்','ప్రొఫైల్','પ્રોફાઇલ','ಪ್ರೊಫೈಲ್','പ്രൊഫൈൽ','ਪ੍ਰੋਫਾਈਲ'],
+  quick:['Quick actions','त्वरित कार्य','द्रुत कृती','দ্রুত কাজ','விரைவு செயல்கள்','త్వరిత చర్యలు','ઝડપી ક્રિયાઓ','ತ್ವರಿತ ಕ್ರಿಯೆಗಳು','ദ്രുത പ്രവർത്തനങ്ങൾ','ਤੁਰੰਤ ਕਾਰਵਾਈਆਂ'],
+  hint:['Press and hold for 1.5 seconds to start an emergency workflow.','आपातकालीन प्रक्रिया शुरू करने के लिए 1.5 सेकंड दबाए रखें।','आपत्कालीन प्रक्रिया सुरू करण्यासाठी 1.5 सेकंद दाबून ठेवा.','জরুরি প্রক্রিয়া শুরু করতে ১.৫ সেকেন্ড চেপে ধরুন।','அவசர நடைமுறையைத் தொடங்க 1.5 வினாடிகள் அழுத்திப் பிடிக்கவும்.','అత్యవసర ప్రక్రియ ప్రారంభించడానికి 1.5 సెకన్లు నొక్కి పట్టుకోండి.','કટોકટી પ્રક્રિયા શરૂ કરવા 1.5 સેકન્ડ દબાવી રાખો.','ತುರ್ತು ಪ್ರಕ್ರಿಯೆ ಪ್ರಾರಂಭಿಸಲು 1.5 ಸೆಕೆಂಡ್ ಒತ್ತಿ ಹಿಡಿಯಿರಿ.','അടിയന്തര പ്രക്രിയ ആരംഭിക്കാൻ 1.5 സെക്കൻഡ് അമർത്തിപ്പിടിക്കുക.','ਐਮਰਜੈਂਸੀ ਪ੍ਰਕਿਰਿਆ ਸ਼ੁਰੂ ਕਰਨ ਲਈ 1.5 ਸਕਿੰਟ ਦਬਾ ਕੇ ਰੱਖੋ।'],
+  demo:['Demo mode: nothing is sent to real contacts or services.','डेमो मोड: कुछ भी असली संपर्कों या सेवाओं को नहीं भेजा जाता।','डेमो मोड: काहीही खऱ्या संपर्कांना किंवा सेवांना पाठवले जात नाही.','ডেমো মোড: কোনো কিছুই আসল পরিচিতি বা সেবায় পাঠানো হয় না।','டெமோ பயன்முறை: உண்மையான தொடர்புகளுக்கோ சேவைகளுக்கோ எதுவும் அனுப்பப்படாது.','డెమో మోడ్: నిజమైన పరిచయాలకు లేదా సేవలకు ఏదీ పంపబడదు.','ડેમો મોડ: વાસ્તવિક સંપર્કો કે સેવાઓને કંઈ પણ મોકલાતું નથી.','ಡೆಮೊ ಮೋಡ್: ನಿಜವಾದ ಸಂಪರ್ಕಗಳಿಗೆ ಅಥವಾ ಸೇವೆಗಳಿಗೆ ಏನನ್ನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.','ഡെമോ മോഡ്: യഥാർഥ കോൺടാക്റ്റുകളിലേക്കോ സേവനങ്ങളിലേക്കോ ഒന്നും അയയ്ക്കില്ല.','ਡੈਮੋ ਮੋਡ: ਅਸਲੀ ਸੰਪਰਕਾਂ ਜਾਂ ਸੇਵਾਵਾਂ ਨੂੰ ਕੁਝ ਵੀ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।'],
+  lang:['App language','ऐप की भाषा','अॅपची भाषा','অ্যাপের ভাষা','பயன்பாட்டு மொழி','యాప్ భాష','ઍપ ભાષા','ಆ್ಯಪ್ ಭಾಷೆ','ആപ്പ് ഭാഷ','ਐਪ ਦੀ ਭਾਸ਼ਾ'],
+  qa_journey:['Start Safe Journey','सुरक्षित यात्रा शुरू करें','सुरक्षित प्रवास सुरू करा','নিরাপদ যাত্রা শুরু করুন','பாதுகாப்பான பயணத்தைத் தொடங்கு','సురక్షిత ప్రయాణం ప్రారంభించండి','સુરક્ષિત યાત્રા શરૂ કરો','ಸುರಕ್ಷಿತ ಪ್ರಯಾಣ ಪ್ರಾರಂಭಿಸಿ','സുരക്ഷിത യാത്ര ആരംഭിക്കുക','ਸੁਰੱਖਿਅਤ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ'],
+  qa_voice:['Secret Voice SOS','गुप्त आवाज़ SOS','गुप्त आवाज SOS','গোপন ভয়েস SOS','மறைவான குரல் SOS','రహస్య వాయిస్ SOS','ગુપ્ત અવાજ SOS','ರಹಸ್ಯ ಧ್ವನಿ SOS','രഹസ്യ വോയ്‌സ് SOS','ਗੁਪਤ ਆਵਾਜ਼ SOS'],
+  qa_snap:['Driver & Cab Capture','ड्राइवर और कैब रिकॉर्ड','ड्रायव्हर आणि कॅब नोंद','ড্রাইভার ও ক্যাব রেকর্ড','ஓட்டுநர் & வண்டி பதிவு','డ్రైవర్ & క్యాబ్ నమోదు','ડ્રાઇવર અને કૅબ નોંધ','ಚಾಲಕ ಮತ್ತು ಕ್ಯಾಬ್ ದಾಖಲೆ','ഡ്രൈവർ & ക്യാബ് രേഖ','ਡਰਾਈਵਰ ਅਤੇ ਕੈਬ ਰਿਕਾਰਡ'],
+  qa_fake:['Fake Call','नकली कॉल','बनावट कॉल','নকল কল','போலி அழைப்பு','నకిలీ కాల్','નકલી કૉલ','ನಕಲಿ ಕರೆ','വ്യാജ കോൾ','ਨਕਲੀ ਕਾਲ'],
+  qa_nearby:['Nearby Help','आस-पास मदद','जवळची मदत','কাছের সাহায্য','அருகிலுள்ள உதவி','సమీప సహాయం','નજીકની મદદ','ಹತ್ತಿರದ ಸಹಾಯ','അടുത്തുള്ള സഹായം','ਨੇੜਲੀ ਮਦਦ'],
+  qa_checkin:['Safety Check-In','सुरक्षा चेक-इन','सुरक्षितता चेक-इन','নিরাপত্তা চেক-ইন','பாதுகாப்பு சரிபார்ப்பு','భద్రతా చెక్-ఇన్','સુરક્ષા ચેક-ઇન','ಸುರಕ್ಷತಾ ಚೆಕ್-ಇನ್','സുരക്ഷാ ചെക്ക്-ഇൻ','ਸੁਰੱਖਿਆ ਚੈੱਕ-ਇਨ'],
+  qa_community:['Community Alerts','समुदाय अलर्ट','समुदाय सूचना','কমিউনিটি সতর্কতা','சமூக எச்சரிக்கைகள்','సమాజ హెచ్చరికలు','સમુદાય ચેતવણીઓ','ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳು','കമ്മ്യൂണിറ്റി അലേർട്ടുകൾ','ਭਾਈਚਾਰਕ ਚੇਤਾਵਨੀਆਂ'],
+  qa_translate:['Emergency Translator','आपातकालीन अनुवादक','आपत्कालीन अनुवादक','জরুরি অনুবাদক','அவசர மொழிபெயர்ப்பாளர்','అత్యవసర అనువాదకం','કટોકટી અનુવાદક','ತುರ್ತು ಅನುವಾದಕ','അടിയന്തര വിവർത്തകൻ','ਐਮਰਜੈਂਸੀ ਅਨੁਵਾਦਕ'],
+  qa_vault:['Evidence Vault','साक्ष्य तिजोरी','पुरावा तिजोरी','প্রমাণ ভল্ট','சான்று பெட்டகம்','సాక్ష్యాల ఖజానా','પુરાવા તિજોરી','ಸಾಕ್ಷ್ಯ ಕೋಶ','തെളിവ് നിലവറ','ਸਬੂਤ ਵਾਲਟ'],
+  qa_child:['Child Safety','बाल सुरक्षा','बाल सुरक्षा','শিশু সুরক্ষা','குழந்தை பாதுகாப்பு','బాల భద్రత','બાળ સુરક્ષા','ಮಕ್ಕಳ ಸುರಕ್ಷತೆ','കുട്ടികളുടെ സുരക്ഷ','ਬਾਲ ਸੁਰੱਖਿਆ']
+};
+function t(k){
+  const a=UI[k]; if(!a) return k;
+  const i=UI_CODES.indexOf(S?.uilang||'en');
+  return a[i>=0?i:0]||a[0];
+}
+function setUILang(code){ S.uilang=code; save(); applyLang(); refresh(); }
+function applyLang(){
+  const code=S.uilang||'en';
+  document.documentElement.lang=code;
+  document.querySelectorAll('.nav button').forEach(b=>{ b.querySelector('.lbl').textContent=t('nav_'+b.dataset.nav); });
+  const sel=$('uilang');
+  if(sel && !sel.options.length){
+    sel.innerHTML=LANGS.map(l=>`<option value="${l.k}">${l.n}</option>`).join('');
+  }
+  if(sel) sel.value=code;
+}
+
+/* ================= STATE ================= */
+const KEY='shelter-prototype-v2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+const GRACE=60000;
+const BADGE={pending:'amber',sent:'green',delivered:'green',failed:'red',simulated:'purple',expired:'amber'};
+const DEFAULTS=()=>({
+  theme:'light',hc:false,mode:'silent',sens:'medium',lang:'hi',
+  contacts:[
+    {name:'Asha (Sister) - fictional',phone:'+91 00000 00001',notify:true},
+    {name:'Meera (Friend) - fictional',phone:'+91 00000 00002',notify:true}
+  ],
+  phrases:['Did you water the plants?','I forgot my blue notebook.'],
+  sos:null,journey:null,live:null,evidence:[],
+  posts:[
+    {id:1,cat:'Transport',body:'Auto from Station Road took an unexplained detour after the meter was on. Plate [plate redacted]. Unverified account, shared for awareness only.',flags:0,ts:'2026-11-20T21:10:00Z',redacted:1},
+    {id:2,cat:'Infrastructure',body:'Three lights out on the pedestrian underpass near Gate 4 after 8 pm.',flags:1,ts:'2026-11-24T19:30:00Z',redacted:0},
+    {id:3,cat:'Safe place',body:'The pharmacy on MG Road let me wait inside when I felt unsure. Check hours before you go.',flags:0,ts:'2026-11-26T08:00:00Z',redacted:0}
+  ]
+});
+let S=load();
+const RT={gps:null,battery:null,watch:null,chat:[{from:'ai',text:"Hi, I'm Shelter AI. I can help you practise safety skills, plan travel, or think through online safety. I'm not a police officer, therapist, lawyer or emergency dispatcher. If you are in danger right now, call 112 or use SOS."}],quizMsg:'',voiceMsg:'',snapMsg:''};
+function load(){try{return {...DEFAULTS(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return DEFAULTS()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+
+/* ================= NAVIGATION ================= */
+const NAVMAP={journey:'journey',ai:'ai',community:'community',profile:'profile'};
+let current='home';
+function show(name){
+  current=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+name));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===(NAVMAP[name]||'home')));
+  window.scrollTo(0,0);
+  refresh();
+}
+const R={home:renderHome,shadow:renderShadow,route:renderRoute,pulse:renderPulse,medical:renderMedical,recovery:renderRecovery,legal:renderLegal,academy:renderAcademy,drill:renderDrill,pin:renderPin,handover:renderHandover,features:renderFeatures,sos:renderSOS,voice:renderVoice,translate:renderTranslate,ai:renderAI,snap:renderSnap,vault:renderVault,journey:renderJourney,nearby:renderNearby,community:renderCommunity,fake:renderFake,profile:renderProfile,child:renderChild};
+function refresh(){ if(R[current]) $('s-'+current).innerHTML=R[current](); }
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),3000);}
+function applyTheme(){document.body.className=(S.theme==='dark'?'dark ':'')+(S.hc?'hc':'');}
+const tile=(t,v)=>`<div class="card tile"><small>${t}</small><div>${v}</div></div>`;
+const qa=(to,ic,label)=>`<button class="card qa" onclick="show('${to}')"><span>${ic}</span>${label}</button>`;
+
+/* hold-to-activate (SOS) */
+let holdT=null,holdEl=null;
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-fn]'); if(!el) return;
+  holdEl=el; el.classList.add('holding');
+  holdT=setTimeout(()=>{el.classList.remove('holding');holdT=null;window[el.dataset.fn]?.(el);},+el.dataset.ms||1500);
+});
+const cancelHold=()=>{clearTimeout(holdT);holdT=null;if(holdEl){holdEl.classList.remove('holding');holdEl=null;}};
+['pointerup','pointerleave','pointercancel'].forEach(ev=>document.addEventListener(ev,cancelHold));
+
+/* ================= HOME ================= */
+function renderHome(){
+  const j=S.journey?.active, sosOn=S.sos?.active, live=S.live?.active;
+  const status=sosOn?['SOS activated','red']:j?['Journey active','green']:['Normal','green'];
+  const ready=S.contacts.filter(c=>c.notify).length;
+  return `
+  <div class="card center">
+    <button class="sos-big" data-fn="holdSOS" data-ms="1500" aria-label="SOS: press and hold">SOS</button>
+    <p class="muted">${t('hint')}</p>
+    ${sosOn?'<span class="badge red">An SOS session is open</span>':''}
+  </div>
+  <div class="grid2">
+    ${tile('Safety status',`<span class="badge ${status[1]}">${status[0]}</span>`)}
+    ${tile('Internet',navigator.onLine?'<span class="badge green">Online</span>':'<span class="badge red">No internet</span>')}
+    ${tile('GPS',RT.gps?esc(RT.gps):'<button class="link" onclick="checkGPS()">Allow GPS</button>')}
+    ${tile('Battery',RT.battery?esc(RT.battery):'<button class="link" onclick="checkBattery()">Check battery</button>')}
+    ${tile('Emergency contacts',`${ready} ready to receive alerts`)}
+    ${tile('Voice protection',S.phrases.length?`<span class="badge green">Active · ${S.phrases.length} phrase(s)</span>`:'<span class="badge amber">Not set up</span>')}
+    ${tile('Active journey',j?`To ${esc(S.journey.to)}`:'None')}
+    ${tile('Live route sharing',live?'<span class="badge green">Sharing (demo)</span>':'Off')}
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,var(--lav),var(--pink));cursor:pointer" onclick="show('shadow')">
+    <div class="row" style="margin:0"><div><b>🛡️ SHELTER Shadow</b><br><small class="muted">Flagship companion: journey, voice and check-ins in one view</small></div><span class="badge purple">Open →</span></div>
+  </div>
+  <div class="card" style="cursor:pointer" onclick="show('features')"><b>All features</b> <small class="muted">- built, simulated and planned (36)</small></div>
+  <h3>${t('quick')}</h3>
+  <div class="grid3">
+    ${qa('journey','🧭',t('qa_journey'))}
+    ${qa('voice','🎙️',t('qa_voice'))}
+    ${qa('snap','📸',t('qa_snap'))}
+    ${qa('fake','📞',t('qa_fake'))}
+    ${qa('nearby','📍',t('qa_nearby'))}
+    ${qa('journey','✅',t('qa_checkin'))}
+    ${qa('community','👥',t('qa_community'))}
+    ${qa('translate','🌐',t('qa_translate'))}
+    ${qa('vault','🔐',t('qa_vault'))}
+    ${qa('child','🧒',t('qa_child'))}
+  </div>
+  <div class="card tip"><b>Daily safety tip:</b> Share your journey with a trusted contact before you leave, not after.</div>
+  <div class="card"><b>Helplines (India, verify locally):</b> 112 emergency · 1091 women helpline · 181 women helpline · 1098 Childline</div>
+  <p class="demo">${t('demo')}</p>`;
+}
+function checkGPS(){
+  if(!navigator.geolocation){RT.gps='Not supported';return refresh();}
+  navigator.geolocation.getCurrentPosition(
+    p=>{RT.gps=`${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)}`;refresh();},
+    e=>{RT.gps='Unavailable ('+e.message+')';refresh();},{timeout:8000});
+}
+function checkBattery(){
+  if(!navigator.getBattery){RT.battery='Not supported';return refresh();}
+  navigator.getBattery().then(b=>{RT.battery=Math.round(b.level*100)+'%';refresh();});
+}
+
+/* ================= SOS ================= */
+function sirenBlip(ms=2000){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sawtooth'; g.gain.value=0.12; o.frequency.value=700;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    let hi=false;
+    const iv=setInterval(()=>{hi=!hi;o.frequency.setTargetAtTime(hi?1200:700,ctx.currentTime,0.05);},300);
+    setTimeout(()=>{clearInterval(iv);try{o.stop();ctx.close();}catch(e){}},ms);
+  }catch(e){}
+}
+function holdSOS(){
+  sirenBlip();
+  if(S.sos?.active){show('sos');return;}
+  activateSOS(S.mode||'silent','Manual SOS');
+}
+function setMode(m){S.mode=m;save();refresh();}
+function activateSOS(mode,source){
+  if(S.sos?.active){show('sos');return;}
+  const id='INC-'+Date.now().toString(36).toUpperCase();
+  const notify=S.contacts.filter(c=>c.notify);
+  const veh=latestVehicle();
+  S.sos={active:true,id,mode,source,started:new Date().toISOString(),actions:[
+    {k:'Incident created',st:'sent',n:`Timestamped locally as ${id}.`},
+    {k:'Share location to nearby contacts',st:'simulated',n:'Demo only: no location was transmitted. A real build sends GPS or the live route link.'},
+    {k:'Cab / vehicle details attached',st:veh?'simulated':'failed',n:veh?`${veh} would be attached to the alert (simulated).`:'No cab details captured yet.'},
+    {k:'Location shared with nearby contacts',st:'simulated',n:notify.length?notify.map(c=>c.name).join(', ')+' - simulated share, nothing delivered.':'No contacts are set to receive alerts.'},
+    {k:'Emergency SMS',st:'pending',n:'Message drafted but not sent. Requires an SMS provider in a real build.'},
+    {k:'Emergency call (112)',st:'simulated',n:'Dialer not opened. Demo mode never places real calls.'},
+    {k:'Nearby police and hospitals',st:'simulated',n:'Sample directory shown (fictional data).'},
+    {k:'Evidence recording',st:'failed',n:'Not available in the web prototype.'},
+    {k:'Siren and spoken alert',st:mode==='loud'?'sent':'failed',n:mode==='loud'?'Plays on this device only (siren plus spoken alert). Nothing is broadcast to others. Flashlight is not available in a browser.':'Silent mode selected, so no siren or voice alert.'}
+  ],ended:null};
+  if(S.journey?.active) logJ(S.journey,'SOS activated during journey.');
+  if(mode==='loud') startLoudSOS();
+  save();show('sos');
+}
+function endSOS(){
+  const s=S.sos; if(!s?.active) return;
+  s.active=false; s.ended=new Date().toISOString();
+  stopLoudSOS();
+  s.actions.push({k:'Session closed by user',st:'sent',n:'User confirmed they are safe.'});
+  addEvidence({type:'incident',title:`Incident ${s.id} (${s.mode} SOS)`,body:`Source: ${s.source}\nStarted ${fmt(s.started)}, ended ${fmt(s.ended)}\n`+s.actions.map(a=>`• ${a.k} [${a.st}]`).join('\n')});
+  toast('Session closed. Incident summary saved to Evidence Vault.');
+  refresh();
+}
+function renderSOS(){
+  const s=S.sos;
+  const modeSeg=`<div class="seg"><button class="${S.mode!=='loud'?'on':''}" onclick="setMode('silent')">Silent SOS</button><button class="${S.mode==='loud'?'on':''}" onclick="setMode('loud')">Loud SOS</button></div>`;
+  if(!s?.active){
+    return `
+    <div class="card center">
+      <button class="sos-big" data-fn="holdSOS" data-ms="1500">SOS</button>
+      <p class="muted">Press and hold to start.</p>
+    </div>
+    <div class="card"><h3>Mode</h3>${modeSeg}
+      <p class="muted small">Silent SOS sends alerts without sound. Loud SOS also plays a siren (simulated in this prototype).</p></div>
+    <div class="card"><h4>What SOS attempts</h4><ul class="muted small">
+      <li>Share last known location and live route with contacts</li><li>Attach cab and driver details</li><li>Notify trusted contacts</li><li>Prepare an emergency SMS</li><li>Open the emergency calling screen</li><li>Show nearby police and hospitals</li><li>Create a timestamped incident</li></ul>
+      <p class="demo">Demo mode: every action is marked simulated, pending or failed. Nothing is sent.</p></div>
+      ${s?.ended?`<div class="card muted">Last session ${esc(s.id)} ended ${fmt(s.ended)}.</div>`:''}`;
+  }
+  const actions=s.actions.map(a=>`<li><div class="row" style="margin:0"><b>${esc(a.k)}</b><span class="badge ${BADGE[a.st]||''}">${a.st}</span></div><small class="muted">${esc(a.n)}</small></li>`).join('');
+  return `
+  <div class="card"><div class="row" style="margin:0"><h3 style="margin:0">SOS active · ${esc(s.id)}</h3><span class="badge red">${s.mode==='loud'?'Loud':'Silent'}</span></div>
+    <p class="muted small">Started ${fmt(s.started)} · trigger: ${esc(s.source)}</p>
+    <p class="small">Last known location: ${RT.gps?esc(RT.gps):'not captured (tap Check GPS on Home)'}</p>
+  </div>
+  <div class="card"><h4>Emergency actions</h4><ul class="list">${actions}</ul></div>
+  <div class="card"><h4>Nearby assistance (fictional demo data)</h4><p class="small">Sample Police Station - Sector 4 · 1.2 km · Sample Hospital - Emergency · 2.0 km</p></div>
+  <div class="card center">
+    ${RT.siren||RT.speakT?'<button class="btn ghost" onclick="stopLoudSOS()">Stop siren and voice</button> ':''}
+    <button class="btn" onclick="endSOS()">I am safe - close session</button>
+  </div>`;
+}
+
+/* ================= LOUD SOS: local siren and spoken alert (this device only) ================= */
+function startLoudSOS(){
+  stopLoudSOS();
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sawtooth'; g.gain.value=0.12; o.frequency.value=700;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    let hi=false;
+    const sweep=setInterval(()=>{hi=!hi;o.frequency.setTargetAtTime(hi?1200:700,ctx.currentTime,0.05);},600);
+    RT.siren={ctx,o,sweep};
+  }catch(e){ toast('Siren is not available in this browser'); }
+  speakSOS();
+  RT.speakT=setInterval(speakSOS,9000);
+}
+function speakSOS(){
+  if(!('speechSynthesis' in window)) return;
+  const L=LANGS.find(l=>l.k===(S.uilang||S.lang))||LANGS[1];
+  const u=new SpeechSynthesisUtterance(PHR[0][L.k]+' '+PHR[4][L.k]);
+  u.lang=L.tag; speechSynthesis.speak(u);
+}
+function stopLoudSOS(){
+  if(RT.siren){
+    clearInterval(RT.siren.sweep);
+    try{RT.siren.o.stop();RT.siren.ctx.close();}catch(e){}
+    RT.siren=null;
+  }
+  if(RT.speakT){clearInterval(RT.speakT);RT.speakT=null;}
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  refresh();
+}
+
+/* ================= LIVE ROUTE SHARING ================= */
+function latestVehicle(){
+  const snaps=S.evidence.filter(e=>e.type==='snap');
+  return snaps.length?snaps[snaps.length-1].title:'';
+}
+function routeSvg(pts){
+  if(pts.length<2) return '<p class="muted small">Waiting for position updates…</p>';
+  const xs=pts.map(p=>p.lng), ys=pts.map(p=>p.lat);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const w=Math.max(maxX-minX,1e-6), h=Math.max(maxY-minY,1e-6);
+  const px=p=>(10+(p.lng-minX)/w*280).toFixed(1), py=p=>(10+(1-(p.lat-minY)/h)*180).toFixed(1);
+  const P=pts.map(p=>`${px(p)},${py(p)}`).join(' ');
+  const last=pts[pts.length-1];
+  return `<svg viewBox="0 0 300 200" style="width:100%;background:var(--lav);border-radius:12px" role="img" aria-label="Route trace">
+    <polyline points="${P}" fill="none" stroke="var(--purple)" stroke-width="3"/>
+    <circle cx="${px(last)}" cy="${py(last)}" r="6" fill="var(--red)"/></svg>`;
+}
+function renderLive(){
+  const L=S.live;
+  if(L?.active){
+    const mins=Math.max(0,Math.ceil((Date.parse(L.expiresAt)-Date.now())/60000));
+    const last=L.points[L.points.length-1];
+    return `<div class="card">
+      <div class="row" style="margin:0"><h3 style="margin:0">Live route sharing</h3><span class="badge green">Active · <span id="livemin">${mins}</span> min left</span></div>
+      <p class="small">Temporary link: <span class="mono">${esc(L.link)}</span></p>
+      <p class="small">Recipients (simulated): ${L.recipients.map(esc).join(', ')||'none selected'}</p>
+      <p class="small">Cab / vehicle: ${L.vehicle?esc(L.vehicle):'none captured'}</p>
+      ${routeSvg(L.points)}
+      <p class="small muted">${L.points.length} position(s) recorded · last update: ${last?fmt(last.t):'none yet'}${last?` · ${last.lat.toFixed(5)}, ${last.lng.toFixed(5)}`:''}</p>
+      <div class="row">
+        <button class="btn" onclick="shareLink()">Send link via my messaging app</button>
+        <button class="btn ghost" onclick="simMove()">Simulate movement (demo)</button>
+        <button class="btn danger" onclick="stopLive('stopped by user')">Stop & revoke link</button>
+      </div>
+      <p class="demo">The link is a demo address and is not reachable yet. Real live tracking needs a backend and a delivery service. Until then, nothing is delivered to contacts automatically.</p>
+    </div>`;
+  }
+  const ch=S.contacts.filter(c=>c.notify).map(c=>`<label class="inl"><input type="checkbox" class="lc" value="${esc(c.name)}" checked>${esc(c.name)}</label>`).join('');
+  return `<div class="card"><h3>Live route sharing</h3>
+    <p class="muted small">Track your route in real time and share a temporary link with trusted contacts. The link stops working automatically when the time runs out.</p>
+    <label>Share for<select id="ldur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></label>
+    <div>${ch||'<p class="muted small">Add trusted contacts in Profile first.</p>'}</div>
+    <button class="btn" onclick="startLive()">Start live route sharing</button>
+    <p class="demo">Your position is read by this browser only, when you allow location access.</p>
+  </div>`;
+}
+function startLive(){
+  if(S.live?.active) return;
+  const recipients=[...document.querySelectorAll('.lc:checked')].map(c=>c.value);
+  if(!recipients.length){toast('Select at least one contact');return;}
+  const dur=+$('ldur').value;
+  const token=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
+  const now=Date.now();
+  S.live={active:true,token,link:`https://shelter.example/track/${token}`,startedAt:new Date(now).toISOString(),expiresAt:new Date(now+dur*60000).toISOString(),recipients,vehicle:latestVehicle(),points:[]};
+  if(navigator.geolocation){
+    RT.watch=navigator.geolocation.watchPosition(
+      p=>addPoint(p.coords.latitude,p.coords.longitude),
+      e=>toast('Location unavailable: '+e.message),
+      {enableHighAccuracy:true,maximumAge:5000});
+  } else toast('Geolocation not available here. Use Simulate movement to demo.');
+  save();toast('Live route sharing started');refresh();
+}
+function addPoint(lat,lng){
+  const L=S.live; if(!L?.active) return;
+  L.points.push({lat,lng,t:new Date().toISOString()});
+  if(L.points.length>300) L.points.shift();
+  save();
+  if(current==='journey') refresh();
+}
+function simMove(){
+  const L=S.live; if(!L?.active) return;
+  const base=L.points[L.points.length-1]||{lat:23.2599,lng:77.4126};
+  addPoint(base.lat+(Math.random()-0.4)*0.0015, base.lng+(Math.random()-0.3)*0.0015);
+  refresh();
+}
+function stopLive(reason){
+  if(!S.live?.active) return;
+  if(RT.watch!==null&&navigator.geolocation) navigator.geolocation.clearWatch(RT.watch);
+  RT.watch=null;
+  S.live.active=false; S.live.endedReason=reason; S.live.endedAt=new Date().toISOString();
+  save();toast(`Live sharing ended (${reason}). Link revoked.`);refresh();
+}
+function tickLive(){
+  const L=S.live;
+  if(L?.active&&Date.now()>=Date.parse(L.expiresAt)) stopLive('time limit reached - link expired');
+  else if(L?.active&&current==='journey'){const m=$('livemin');if(m)m.textContent=Math.max(0,Math.ceil((Date.parse(L.expiresAt)-Date.now())/60000));}
+}
+async function shareLink(){
+  const L=S.live; if(!L?.active) return;
+  const last=L.points[L.points.length-1];
+  const text=`SHELTER live route (demo link, not live yet). Expires ${fmt(L.expiresAt)}.`+
+    (L.vehicle?` Vehicle: ${L.vehicle}.`:'')+
+    (last?` Last position: https://maps.google.com/?q=${last.lat.toFixed(5)},${last.lng.toFixed(5)}`:'');
+  if(navigator.share){
+    try{await navigator.share({title:'SHELTER live route',text,url:L.link});}catch(e){}
+  } else {
+    try{await navigator.clipboard.writeText(text+' '+L.link);toast('Copied. Paste it into a message to your contact.');}
+    catch(e){toast('Copy not available here');}
+  }
+}
+
+/* ================= JOURNEY ================= */
+function logJ(j,msg){j.log.push({at:new Date().toISOString(),msg});}
+function countdown(iso){const ms=Date.parse(iso)-Date.now();if(ms<=0)return 'now';const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return `${m}:${String(s).padStart(2,'0')}`;}
+function renderJourney(){ return renderLive()+renderJourneyBase(); }
+function renderJourneyBase(){
+  const j=S.journey;
+  if(j?.active){
+    const labels={scheduled:'Next check-in scheduled',requested:'Check-in requested',missed:'Check-in missed',escalated:'Escalated to contacts (simulated)'};
+    const color=j.state==='escalated'||j.state==='missed'?'red':j.state==='requested'?'amber':'green';
+    const btns=['I am safe','Call me','Check on me','I need help'].map(c=>`<button class="btn ${c==='I need help'?'danger':''}" onclick="respond('${c}')">${c}</button>`).join(' ');
+    return `
+    <div class="card"><h3>Journey to ${esc(j.to)}</h3>
+      <p class="muted small">${esc(j.mode)} · expected arrival ${esc(j.eta||'not set')} · last known location: ${RT.gps?esc(RT.gps):'not captured'}</p>
+      <p><span class="badge ${color}">${labels[j.state]||j.state}</span></p>
+      ${j.state==='scheduled'?`<p>Next check-in in <b id="cd">${countdown(j.next)}</b></p>`:''}
+      ${j.state==='requested'?`<div class="row">${btns}</div>`:''}
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn ghost" onclick="simDeviation()">Simulate route deviation (demo)</button>
+        <button class="btn ghost" onclick="simFastForward()">Fast-forward check-in (demo)</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn" onclick="arrive()">I have arrived</button></div>
+      <p class="demo">Route deviations are not treated as danger by themselves. They prompt a check-in.</p>
+    </div>
+    <div class="card"><h4>Journey log</h4><ul class="log">${j.log.slice().reverse().map(l=>`<li><small class="muted">${fmt(l.at)}</small> ${esc(l.msg)}</li>`).join('')}</ul></div>`;
+  }
+  return `
+  <div class="card"><h3>Smart Journey Guardian</h3>
+    <p class="muted small">Check-ins start only when you tap Start. Nothing is shared with anyone in this demo.</p>
+    <label>Starting point<input id="jf" value="Current location"></label>
+    <label>Destination<input id="jt" placeholder="e.g. Home, Hostel Block B"></label>
+    <label>Transport<select id="jm"><option>Cab</option><option>Auto-rickshaw</option><option>Walking</option><option>Bus</option><option>Train</option><option>Personal vehicle</option><option>School transport</option></select></label>
+    <label>Expected arrival<input id="je" type="time"></label>
+    <label>Check-in every<select id="ji"><option value="5">5 minutes</option><option value="15" selected>15 minutes</option><option value="30">30 minutes</option></select></label>
+    <button class="btn" onclick="startJourney()">Start journey</button>
+  </div>`;
+}
+function startJourney(){
+  const to=$('jt').value.trim();
+  if(!to){toast('Enter a destination first');return;}
+  const interval=+$('ji').value;
+  S.journey={active:true,from:$('jf').value.trim(),to,mode:$('jm').value,eta:$('je').value,interval,next:new Date(Date.now()+interval*60000).toISOString(),state:'scheduled',log:[]};
+  logJ(S.journey,`Journey started (${S.journey.mode}). Check-ins every ${interval} min. Location sharing is simulated.`);
+  save();refresh();
+}
+function respond(c){
+  const j=S.journey; if(!j?.active) return;
+  logJ(j,`Check-in response: "${c}"`);
+  if(c==='I need help'){save();activateSOS('silent','Journey check-in: "I need help"');return;}
+  if(c!=='I am safe') logJ(j,`Simulated alert to trusted contacts: "${c}" (not delivered in demo).`);
+  j.state='scheduled'; j.next=new Date(Date.now()+j.interval*60000).toISOString();
+  save();refresh();
+}
+function simDeviation(){
+  const j=S.journey; if(!j?.active) return;
+  j.state='requested'; j.requestedAt=Date.now();
+  logJ(j,'Route deviation detected (simulated): 240 m off the planned route. Not classified as danger; a check-in was requested.');
+  save();refresh();
+}
+function simFastForward(){
+  const j=S.journey; if(!j?.active) return;
+  j.next=new Date().toISOString(); tick();
+}
+function arrive(){
+  const j=S.journey; if(!j?.active) return;
+  j.active=false; logJ(j,'Arrived. Check-ins ended.');
+  save();refresh();
+}
+function tick(){
+  tickLive();
+  const j=S.journey; if(!j?.active) return;
+  const now=Date.now(), before=j.state;
+  if(j.state==='scheduled'&&now>=Date.parse(j.next)){j.state='requested';j.requestedAt=now;logJ(j,'Check-in requested. Please respond.');}
+  else if(j.state==='requested'&&now>=j.requestedAt+GRACE){j.state='missed';j.missedAt=now;logJ(j,'No response. A discreet check-in notice was shown to you (simulated).');}
+  else if(j.state==='missed'&&now>=j.missedAt+GRACE){j.state='escalated';const n=S.contacts.filter(c=>c.notify).length;logJ(j,`Escalation: simulated alert to ${n} trusted contact(s). Not delivered in demo.`);}
+  if(j.state!==before){save();refresh();}
+  else{const cd=$('cd');if(cd)cd.textContent=countdown(j.next);}
+}
+setInterval(tick,1000);
+
+/* ================= VOICE GUARDIAN ================= */
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9\u0900-\u0dff\u0a00-\u0a7f\s]/g,'').replace(/\s+/g,' ').trim();
+function renderVoice(){
+  return `
+  <div class="card"><h3>Voice Guardian</h3>
+    <p class="muted small">Register a private phrase that sounds like everyday speech. When it is detected, the silent SOS workflow starts.</p>
+    <h4>Registered phrases</h4>
+    <ul class="list">${S.phrases.map((p,i)=>`<li><span>“${esc(p)}”</span><button class="link" onclick="removePhrase(${i})">Remove</button></li>`).join('')||'<li class="muted">No phrases yet</li>'}</ul>
+    <div class="row"><input id="newp" placeholder="e.g. Can you bring my charger?"><button class="btn" onclick="addPhrase()">Add</button></div>
+    <label>Sensitivity<select onchange="setSens(this.value)">${['low','medium','high'].map(v=>`<option ${S.sens===v?'selected':''}>${v}</option>`).join('')}</select></label>
+    <p class="demo">Sensitivity is saved for a native detector. It has no effect on this web test.</p>
+  </div>
+  <div class="card"><h4>Microphone listening</h4>
+    <p class="muted small">Listens through this browser's microphone while the app is open. Your phrase must be spoken clearly. Lock-screen listening needs the native Android or iOS app; a browser cannot listen when the phone is locked or the page is in the background.</p>
+    <div class="row">${RT.mic?'<span class="badge green">Listening</span>':'<span class="badge">Off</span>'}
+      ${RT.mic?'<button class="btn ghost" onclick="stopMic()">Stop microphone</button>':'<button class="btn" onclick="startMic()">Start microphone</button>'}</div>
+  </div>
+  <div class="card"><h4>Voice protection test</h4>
+    <p class="muted small">Type what a microphone would have transcribed. Real on-device recognition is not in this prototype.</p>
+    <div class="row"><input id="vtest" placeholder="Type a sentence"><button class="btn" onclick="testVoice()">Test</button></div>
+    <p class="small">${esc(RT.voiceMsg)}</p>
+  </div>`;
+}
+function addPhrase(){
+  const v=$('newp').value.trim();
+  if(v.length<6){toast('Use a phrase of at least 6 characters');return;}
+  if(S.phrases.length>=5){toast('Limit of 5 phrases in this prototype');return;}
+  S.phrases.push(v);save();refresh();
+}
+function removePhrase(i){S.phrases.splice(i,1);save();refresh();}
+function setSens(v){S.sens=v;save();}
+function testVoice(){
+  const t=norm($('vtest').value);
+  if(!t) return;
+  const hit=S.phrases.find(p=>{const n=norm(p);return n&&t.includes(n);});
+  if(hit){
+    RT.voiceMsg='Registered phrase matched (simulated transcript). Starting silent SOS.';
+    activateSOS('silent','Secret phrase detected (simulated transcript)');
+  } else {
+    RT.voiceMsg='No registered phrase matched. No action taken.';
+    refresh();
+  }
+}
+
+/* ================= MICROPHONE (foreground only, browser) ================= */
+function startMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Speech recognition is not supported in this browser');return;}
+  const r=new SR();
+  r.continuous=true; r.interimResults=false; r.lang='en-IN';
+  r.onresult=e=>{
+    const txt=Array.from(e.results).slice(e.resultIndex).map(x=>x[0].transcript).join(' ');
+    const t=norm(txt);
+    const hit=S.phrases.find(p=>{const n=norm(p);return n&&t.includes(n);});
+    if(hit){
+      RT.voiceMsg='Registered phrase detected by microphone. Starting silent SOS.';
+      stopMic();
+      activateSOS('silent','Secret phrase detected (microphone)');
+    } else {
+      RT.voiceMsg='Heard: "'+txt+'". No registered phrase.';
+      refresh();
+    }
+  };
+  r.onend=()=>{ if(RT.mic===r){ try{r.start();}catch(e){} } };
+  r.onerror=e=>{ RT.voiceMsg='Microphone error: '+e.error; RT.mic=null; refresh(); };
+  RT.mic=r;
+  try{r.start();}catch(e){ toast('Could not start the microphone'); RT.mic=null; }
+  refresh();
+}
+function stopMic(){
+  const r=RT.mic; RT.mic=null;
+  if(r){ try{r.stop();}catch(e){} }
+  refresh();
+}
+
+/* ================= TRANSLATOR (10 languages) ================= */
+const LANGS=[
+  {k:'en',n:'English',tag:'en-IN'},{k:'hi',n:'हिन्दी',tag:'hi-IN'},{k:'mr',n:'मराठी',tag:'mr-IN'},
+  {k:'bn',n:'বাংলা',tag:'bn-IN'},{k:'ta',n:'தமிழ்',tag:'ta-IN'},{k:'te',n:'తెలుగు',tag:'te-IN'},
+  {k:'gu',n:'ગુજરાતી',tag:'gu-IN'},{k:'kn',n:'ಕನ್ನಡ',tag:'kn-IN'},{k:'ml',n:'മലയാളം',tag:'ml-IN'},
+  {k:'pa',n:'ਪੰਜਾਬੀ',tag:'pa-IN'}
+];
+const PHR=[
+  {en:'I am in danger.',hi:'मैं खतरे में हूँ।',mr:'मी धोक्यात आहे.',bn:'আমি বিপদে আছি।',ta:'நான் ஆபத்தில் இருக்கிறேன்.',te:'నేను ప్రమాదంలో ఉన్నాను.',gu:'હું જોખમમાં છું.',kn:'ನಾನು ಅಪಾಯದಲ್ಲಿದ್ದೇನೆ.',ml:'ഞാൻ അപകടത്തിലാണ്.',pa:'ਮੈਂ ਖ਼ਤਰੇ ਵਿੱਚ ਹਾਂ।'},
+  {en:'Please call the police.',hi:'कृपया पुलिस को बुलाएं।',mr:'कृपया पोलिसांना बोलवा.',bn:'অনুগ্রহ করে পুলিশ ডাকুন।',ta:'தயவுசெய்து காவல்துறையை அழையுங்கள்.',te:'దయచేసి పోలీసులకు ఫోన్ చేయండి.',gu:'કૃપા કરીને પોલીસને બોલાવો.',kn:'ದಯವಿಟ್ಟು ಪೊಲೀಸರಿಗೆ ಕರೆ ಮಾಡಿ.',ml:'ദയവായി പോലീസിനെ വിളിക്കൂ.',pa:'ਕਿਰਪਾ ਕਰਕੇ ਪੁਲਿਸ ਨੂੰ ਬੁਲਾਓ।'},
+  {en:'Someone is following me.',hi:'कोई मेरा पीछा कर रहा है।',mr:'कोणीतरी माझा पाठलाग करत आहे.',bn:'কেউ আমাকে অনুসরণ করছে।',ta:'யாரோ என்னைப் பின்தொடர்கிறார்கள்.',te:'ఎవరో నన్ను అనుసరిస్తున్నారు.',gu:'કોઈ મારો પીછો કરી રહ્યું છે.',kn:'ಯಾರೋ ನನ್ನನ್ನು ಹಿಂಬಾಲಿಸುತ್ತಿದ್ದಾರೆ.',ml:'ആരോ എന്നെ പിന്തുടരുന്നു.',pa:'ਕੋਈ ਮੇਰਾ ਪਿੱਛਾ ਕਰ ਰਿਹਾ ਹੈ।'},
+  {en:'I need medical assistance.',hi:'मुझे चिकित्सा सहायता चाहिए।',mr:'मला वैद्यकीय मदत हवी आहे.',bn:'আমার চিকিৎসা সহায়তা দরকার।',ta:'எனக்கு மருத்துவ உதவி தேவை.',te:'నాకు వైద్య సహాయం కావాలి.',gu:'મને તબીબી સહાયની જરૂર છે.',kn:'ನನಗೆ ವೈದ್ಯಕೀಯ ಸಹಾಯ ಬೇಕು.',ml:'എനിക്ക് വൈദ്യസഹായം വേണം.',pa:'ਮੈਨੂੰ ਡਾਕਟਰੀ ਮਦਦ ਦੀ ਲੋੜ ਹੈ।'},
+  {en:'Please help me reach a safe place.',hi:'कृपया मुझे किसी सुरक्षित जगह तक पहुँचने में मदद करें।',mr:'कृपया मला सुरक्षित ठिकाणी पोहोचण्यास मदत करा.',bn:'অনুগ্রহ করে আমাকে একটি নিরাপদ জায়গায় পৌঁছাতে সাহায্য করুন।',ta:'பாதுகாப்பான இடத்திற்குச் செல்ல எனக்கு உதவுங்கள்.',te:'సురక్షితమైన ప్రదేశానికి చేరుకోవడానికి నాకు సహాయం చేయండి.',gu:'કૃપા કરીને મને સલામત જગ્યાએ પહોંચવામાં મદદ કરો.',kn:'ಸುರಕ್ಷಿತ ಸ್ಥಳಕ್ಕೆ ತಲುಪಲು ನನಗೆ ಸಹಾಯ ಮಾಡಿ.',ml:'സുരക്ഷിതമായ സ്ഥലത്തേക്ക് എത്താൻ എന്നെ സഹായിക്കൂ.',pa:'ਕਿਰਪਾ ਕਰਕੇ ਮੈਨੂੰ ਸੁਰੱਖਿਅਤ ਥਾਂ ਤੱਕ ਪਹੁੰਚਣ ਵਿੱਚ ਮਦਦ ਕਰੋ।'}
+];
+function renderTranslate(){
+  const L=LANGS.find(l=>l.k===S.lang)||LANGS[1];
+  const seg=LANGS.map(l=>`<button class="${S.lang===l.k?'on':''}" onclick="setLang('${l.k}')">${l.n}</button>`).join('');
+  return `<div class="card"><h3>Emergency Translator</h3>
+    <p class="muted small">Pick a language, then show the card or read it aloud. Translations are drafts and must be checked by a fluent speaker before real use.</p>
+    <div class="seg">${seg}</div></div>`
+  + PHR.map((p,i)=>`<div class="card big"><div class="xl" lang="${L.tag}">${esc(p[L.k])}</div>
+      ${L.k!=='en'?`<small class="muted">${esc(p.en)}</small>`:''}
+      <div style="margin-top:8px"><button class="btn ghost" onclick="speakIdx(${i})">Read aloud</button></div></div>`).join('')
+  + `<p class="demo">Speech input and offline language packs are not in this prototype.</p>`;
+}
+function setLang(k){S.lang=k;save();refresh();}
+function speakIdx(i){
+  if(!('speechSynthesis' in window)){toast('Read-aloud is not supported in this browser');return;}
+  const L=LANGS.find(l=>l.k===S.lang)||LANGS[1];
+  const u=new SpeechSynthesisUtterance(PHR[i][L.k]);
+  u.lang=L.tag; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ================= SHELTER AI ================= */
+function aiReply(text){
+  const t=text.toLowerCase();
+  if(/(now|right now|danger|attack|hurt)/.test(t)&&/(i am|i'm|help|danger|attack)/.test(t))
+    return 'If you are in danger right now, call 112 or use SOS. You don\'t need to be certain before asking for help.';
+  if(/(follow|stalk)/.test(t))
+    return 'Move toward a staffed, public, well-lit place such as a shop or station counter. Tell a trusted contact where you are, and avoid isolated shortcuts. If you feel unsafe, call 112 or use SHELTER\'s SOS.';
+  if(/(cab|taxi|auto|route|driver)/.test(t))
+    return 'Check the registration number and the driver\'s details against the booking, and share the trip with a contact. If the route changes without a clear reason, ask the driver to stop somewhere busy. Driver & Cab Capture can record the vehicle details and photos.';
+  if(/(online|message|harass|dm|social)/.test(t))
+    return 'Keep screenshots, avoid replying in anger, and use the platform\'s block and report tools. For cybercrime, you can report at cybercrime.gov.in, and call 1930 for online financial fraud.';
+  if(/(pressur|personal info|otp|scam|password|bank)/.test(t))
+    return 'Don\'t share OTPs, passwords or personal details under pressure. Genuine organisations don\'t ask for OTPs. Pause, then verify through the official number you already have, and talk to someone you trust.';
+  if(/(consent|boundar|uncomfortable)/.test(t))
+    return 'You have the right to set and change boundaries, and you don\'t owe anyone a reason. If something feels wrong, it is valid to leave or say no.';
+  if(/(therap|lawyer|legal|police|counsel)/.test(t))
+    return 'I\'m an AI safety educator, not a police officer, therapist, lawyer or dispatcher. For legal advice, contact a qualified lawyer or legal aid service. For emergencies, call 112.';
+  return 'I can help with travel safety, online safety, consent, scams and emergency preparedness. What would you like to practise?';
+}
+function sendAI(text){
+  text=(text??'').trim(); if(!text) return;
+  RT.chat.push({from:'me',text},{from:'ai',text:aiReply(text)});
+  refresh();
+}
+const QUIZ={q:'If you feel followed in a shop, what is the safest first step?',opts:['Ignore it and keep walking alone','Move to a staffed, public area and tell someone where you are','Confront the person'],a:1};
+function quizAns(i){RT.quizMsg=i===QUIZ.a?'Correct. Staying near people and telling someone is the safer first step.':'Not quite. Moving to a staffed, public place and telling someone is safer.';refresh();}
+function renderAI(){
+  const chips=['Someone is following me','My cab took an unexpected route','Someone keeps messaging me online','Someone is pressuring me for personal info']
+    .map(c=>`<button class="chip" onclick="sendAI('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+  return `<div class="card"><h3>Shelter AI</h3>
+    <p class="muted small">A safety educator and companion. Rule-based replies in this prototype. Not a police officer, therapist, lawyer or dispatcher.</p>
+    <div>${RT.chat.map(m=>`<div class="bubble ${m.from==='me'?'me':'ai'}">${esc(m.text)}</div>`).join('')}</div>
+    <div class="chips">${chips}</div>
+    <div class="row"><input id="aiin" placeholder="Ask about safety"><button class="btn" onclick="sendAI($('aiin').value)">Send</button></div>
+  </div>
+  <div class="card"><h4>Quick quiz</h4><p>${QUIZ.q}</p>
+    ${QUIZ.opts.map((o,i)=>`<button class="btn ghost" style="display:block;width:100%;margin:6px 0;text-align:left" onclick="quizAns(${i})">${esc(o)}</button>`).join('')}
+    <p class="small">${esc(RT.quizMsg)}</p></div>`;
+}
+
+/* ================= DRIVER & CAB CAPTURE ================= */
+async function sha256(buf){
+  if(!crypto?.subtle) return 'unavailable (needs a secure context)';
+  const d=await crypto.subtle.digest('SHA-256',buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function compressImage(file,max=800){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const r=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*r); c.height=Math.round(img.height*r);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',0.7));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Could not read the image'));};
+    img.src=url;
+  });
+}
+function addEvidence(item){
+  S.evidence.push({id:Math.random().toString(36).slice(2,10),createdAt:new Date().toISOString(),...item});
+  if(!save()){
+    S.evidence.pop();
+    toast('Not saved: browser storage is full. Delete older items or photos.');
+    return false;
+  }
+  return true;
+}
+function renderSnap(){
+  const types=['Cab (sedan)','Cab (SUV)','Auto-rickshaw','Bike taxi','Private car','Bus','Other'].map(t=>`<option>${t}</option>`).join('');
+  return `<div class="card"><h3>Driver & Cab Capture</h3>
+    <p class="muted small">Record the cab, driver and trip details before you go. Saved to your Evidence Vault and attached to live sharing and SOS alerts.</p>
+    <div class="grid2">
+      <label>Vehicle type<select id="stype">${types}</select></label>
+      <label>Company / service<input id="scomp" placeholder="e.g. Local cab operator"></label>
+      <label>Registration number<input id="sreg" placeholder="e.g. MH 12 AB 1234"></label>
+      <label>Model & colour<input id="smodel" placeholder="e.g. White Dzire"></label>
+      <label>Driver name (as shown in app)<input id="sdname"></label>
+      <label>Driver phone (kept private)<input id="sdphone" placeholder="Not shared publicly"></label>
+      <label>Booking reference<input id="sbook"></label>
+      <label>Pickup<input id="spick"></label>
+      <label>Drop-off<input id="sdrop"></label>
+    </div>
+    <label>Notes<textarea id="snotes" rows="2"></textarea></label>
+    <h4>Camera (built-in or external USB)</h4>
+    <div class="row"><select id="camsel" style="flex:1">${camOptions()}</select><button class="btn ghost" onclick="findCams()">Find cameras</button></div>
+    <video id="camv" autoplay playsinline muted style="width:100%;border-radius:12px;display:none"></video>
+    <div class="row"><button class="btn" onclick="startCam()">Start camera</button><button class="btn" onclick="snapCam()">Capture photo</button><button class="btn ghost" onclick="stopCam();refresh()">Stop</button></div>
+    <p class="small muted">${esc(RT.camMsg||'Bluetooth and wearable cameras are not supported by the browser.')}</p>
+    <h4>Pictures (optional)</h4>
+    <label>Driver photo<input id="pDriver" type="file" accept="image/*" capture="user"></label>
+    <label>Vehicle photo<input id="pVehicle" type="file" accept="image/*" capture="environment"></label>
+    <label>Registration plate photo<input id="pPlate" type="file" accept="image/*" capture="environment"></label>
+    <label>Booking screenshot<input id="pBooking" type="file" accept="image/*"></label>
+    <label class="inl"><input type="checkbox" id="scons"> I have told the driver I am recording these trip details for my safety</label>
+    <p class="demo">Photos are compressed and stored in this browser. Only capture drivers where it is lawful and appropriate. The app does not identify or match faces.</p>
+    <button class="btn" onclick="snapSave()">Save capture</button>
+    <p class="small">${esc(RT.snapMsg)}</p>
+  </div>`;
+}
+async function snapSave(){
+  const reg=$('sreg').value.trim().toUpperCase();
+  if(!reg){toast('Enter the registration number');return;}
+  const ok=/^[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{4}$/.test(reg);
+  const slots=[['pDriver','Driver photo'],['pVehicle','Vehicle photo'],['pPlate','Registration plate photo'],['pBooking','Booking screenshot']];
+  const photos=[...(RT.camPhotos||[])]; RT.camPhotos=[];
+  try{
+    for(const [id,label] of slots){const f=$(id).files[0]; if(f) photos.push({label,dataUrl:await compressImage(f)});}
+  }catch(e){toast(e.message);return;}
+  const type=$('stype').value;
+  const lines=[
+    `Vehicle: ${type}${$('smodel').value.trim()?' · '+$('smodel').value.trim():''}`,
+    `Company / service: ${$('scomp').value.trim()||'-'}`,
+    `Driver: ${$('sdname').value.trim()||'-'}${$('sdphone').value.trim()?' · phone (private): '+$('sdphone').value.trim():''}`,
+    `Booking reference: ${$('sbook').value.trim()||'-'}`,
+    `Pickup: ${$('spick').value.trim()||'-'} → Drop-off: ${$('sdrop').value.trim()||'-'}`,
+    `Notes: ${$('snotes').value.trim()||'-'}`,
+    `Driver informed of recording: ${$('scons').checked?'yes':'no'}`,
+    ok?'':'Registration format not recognised; check manually.',
+    RT.gps?`Location: ${RT.gps}`:'Location: not captured',
+    `Captured: ${fmt(new Date())}`
+  ].filter(Boolean).join('\n');
+  const saved=addEvidence({type:'snap',title:`${type} · ${reg}`,body:lines,photos});
+  if(saved){
+    RT.snapMsg=`Saved with ${photos.length} picture(s). It will be attached to live sharing and SOS.`;
+    toast('Capture saved');
+    show('vault');
+  } else refresh();
+}
+
+/* ================= CAMERAS (built-in and external USB) ================= */
+async function findCams(){
+  try{
+    const probe=await navigator.mediaDevices.getUserMedia({video:true});
+    probe.getTracks().forEach(t=>t.stop());
+    const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    RT.camList=devs;
+    RT.camMsg=devs.length?`${devs.length} camera(s) found. Pick one and tap Start camera.`:'No camera found.';
+  }catch(e){ RT.camMsg='Camera permission denied or unavailable: '+e.message; }
+  refresh();
+}
+function camOptions(){
+  const list=RT.camList||[];
+  return list.length?list.map((d,i)=>`<option value="${esc(d.deviceId)}">${esc(d.label||'Camera '+(i+1))}</option>`).join(''):'<option value="">Tap "Find cameras"</option>';
+}
+function attachCam(){
+  const v=$('camv');
+  if(v&&RT.camStream){v.srcObject=RT.camStream;v.style.display='block';v.play&&v.play();}
+}
+async function startCam(){
+  stopCam();
+  const id=$('camsel')?$('camsel').value:'';
+  try{
+    RT.camStream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:true});
+    RT.camMsg='Camera live. Tap Capture photo.';
+  }catch(e){ RT.camMsg='Could not start camera: '+e.message; }
+  refresh(); attachCam();
+}
+function snapCam(){
+  const v=$('camv');
+  if(!v||!RT.camStream||!v.videoWidth){toast('Start the camera first');return;}
+  const r=Math.min(1,800/Math.max(v.videoWidth,v.videoHeight));
+  const c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*r); c.height=Math.round(v.videoHeight*r);
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  RT.camPhotos=RT.camPhotos||[];
+  RT.camPhotos.push({label:'Camera capture '+(RT.camPhotos.length+1),dataUrl:c.toDataURL('image/jpeg',0.7)});
+  RT.camMsg=`${RT.camPhotos.length} capture(s) queued. They are saved with the next Save capture.`;
+  refresh(); attachCam();
+}
+function stopCam(){
+  if(RT.camStream){RT.camStream.getTracks().forEach(t=>t.stop());RT.camStream=null;}
+}
+
+/* ================= EVIDENCE VAULT ================= */
+function renderVault(){
+  const items=S.evidence.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  return `<div class="card"><h3>Digital Evidence Vault</h3>
+    <p class="muted small">Demo storage in this browser. Not encrypted in this prototype; a real build adds encryption, PIN or biometric lock and optional backup. Uploaded files keep only their hash.</p>
+    <div class="row"><input id="vnote" placeholder="Add an incident note"><button class="btn" onclick="addNote()">Add note</button></div>
+    <div class="row"><label class="btn ghost">Hash a file<input type="file" hidden onchange="vUpload(this)"></label>
+      <button class="btn ghost" onclick="exportReport()">Export incident report</button></div>
+  </div>
+  <h4>Timeline</h4>
+  ${items.map(i=>`<div class="card item"><div class="row" style="margin:0"><b>${esc(i.title)}</b><span class="badge purple">${esc(i.type)}</span></div>
+      <small class="muted">${fmt(i.createdAt)}</small>
+      <p class="pre small">${esc(i.body)}</p>
+      ${i.photos?.length?`<div class="photos">${i.photos.map(p=>`<figure style="margin:0"><img src="${p.dataUrl}" alt="${esc(p.label)}"><figcaption>${esc(p.label)}</figcaption></figure>`).join('')}</div>`:''}
+      ${i.hash?`<small class="mono">SHA-256: ${esc(i.hash.slice(0,24))}…</small><br>`:''}
+      <button class="link" onclick="delEvidence('${i.id}')">Delete</button></div>`).join('')||'<p class="muted">No evidence yet.</p>'}`;
+}
+function addNote(){const v=$('vnote').value.trim();if(!v)return;addEvidence({type:'note',title:'Incident note',body:v});refresh();}
+async function vUpload(input){
+  const f=input.files[0]; if(!f) return;
+  const hash=await sha256(await f.arrayBuffer());
+  addEvidence({type:'file',title:f.name,body:`${f.type||'unknown type'} · ${f.size} bytes · contents not stored`,hash});
+  toast('File hashed and logged');refresh();
+}
+function delEvidence(id){
+  if(!confirm('Delete this evidence item?')) return;
+  S.evidence=S.evidence.filter(e=>e.id!==id);save();refresh();
+}
+function exportReport(){
+  const report={notice:'DEMO - simulated data. Not a legal document.',generatedAt:new Date().toISOString(),
+    items:S.evidence.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).map(({photos,...rest})=>({...rest,photoCount:photos?.length||0}))};
+  const text=JSON.stringify(report,null,2);
+  const m=$('modal');
+  m.innerHTML=`<div style="max-width:620px;width:100%"><h3>Incident report (demo)</h3>
+    <textarea id="rtxt" rows="14" readonly style="font-family:ui-monospace,monospace;font-size:12px">${esc(text)}</textarea>
+    <div class="row" style="justify-content:center"><button class="btn" onclick="copyReport()">Copy</button><button class="btn ghost" onclick="$('modal').classList.remove('on')">Close</button></div></div>`;
+  m.classList.add('on');
+}
+function copyReport(){
+  const t=$('rtxt'); t.select();
+  try{navigator.clipboard.writeText(t.value).then(()=>toast('Report copied'),()=>{document.execCommand('copy');toast('Report copied');});}
+  catch(e){document.execCommand('copy');toast('Report copied');}
+}
+
+/* ================= NEARBY ================= */
+function renderNearby(){
+  const places=[
+    ['Sample Police Station - Sector 4','Police station','1.2 km','24 hours'],
+    ['Sample Hospital - Emergency','Hospital','2.0 km','24 hours'],
+    ["Sample Women's Support Centre",'Support centre','3.4 km','10:00-18:00'],
+    ['Sample Pharmacy - Main Road','Pharmacy','0.6 km','08:00-22:00']
+  ];
+  return `<div class="card"><h3>Nearby Assistance</h3>
+    <p class="demo">Fictional demo data. Unverified places are not guaranteed safe spaces. Confirm hours before going.</p>
+    <ul class="list">${places.map(p=>`<li><div><b>${esc(p[0])}</b><br><small class="muted">${esc(p[1])} · ${esc(p[2])} · ${esc(p[3])}</small></div><span class="badge purple">simulated</span></li>`).join('')}</ul></div>
+    <div class="card"><h4>Helplines (India, verify locally)</h4><ul class="list small">
+      <li><span>Emergency</span><b>112</b></li><li><span>Women helpline</span><b>1091 / 181</b></li><li><span>Childline</span><b>1098</b></li></ul></div>`;
+}
+
+/* ================= COMMUNITY ================= */
+function redact(s){
+  let n=0;
+  s=s.replace(/\+?\d[\d\s-]{8,}\d/g,()=>{n++;return '[phone redacted]';});
+  s=s.replace(/\b[A-Z]{2}[\s-]?\d{1,2}[\s-]?[A-Z]{0,3}[\s-]?\d{4}\b/gi,()=>{n++;return '[plate redacted]';});
+  return {text:s,n};
+}
+function renderCommunity(){
+  const posts=S.posts.slice().sort((a,b)=>b.ts.localeCompare(a.ts));
+  return `<div class="card"><h3>Women Helping Women</h3>
+    <p class="muted small">Share safety information. Phone numbers and vehicle plates are auto-redacted. Reports are unverified and are not findings of fact. Moderation is simulated.</p>
+    <label>Category<select id="pcat"><option>Transport</option><option>Infrastructure</option><option>Safe place</option><option>Safety tip</option><option>Harassment experience</option></select></label>
+    <label>Your post<textarea id="ptext" rows="3" placeholder="Share what would help other women"></textarea></label>
+    <label class="inl"><input type="checkbox" id="panon" checked>Post anonymously</label>
+    <button class="btn" onclick="postCommunity()">Post</button></div>
+  ${posts.map(p=>`<div class="card item"><div class="row" style="margin:0"><span class="badge purple">${esc(p.cat)}</span><small class="muted">${fmt(p.ts)}</small></div>
+    <p class="pre">${esc(p.body)}</p>
+    <small class="muted">${p.redacted?`Redacted items: ${p.redacted} · `:''}Flags: ${p.flags}</small><br>
+    <button class="link" onclick="reportPost(${p.id})">Report</button></div>`).join('')}`;
+}
+function postCommunity(){
+  const raw=$('ptext').value.trim();
+  if(raw.length<10){toast('Please write at least 10 characters');return;}
+  const r=redact(raw);
+  S.posts.push({id:Date.now(),cat:$('pcat').value,body:r.text,flags:0,ts:new Date().toISOString(),redacted:r.n,anon:$('panon').checked});
+  save();toast(r.n?`Posted. ${r.n} personal detail(s) redacted.`:'Posted.');refresh();
+}
+function reportPost(id){const p=S.posts.find(x=>x.id===id);if(p){p.flags++;save();toast('Report sent to moderators (simulated)');refresh();}}
+
+/* ================= FAKE CALL ================= */
+function renderFake(){
+  return `<div class="card"><h3>Fake Call</h3>
+    <p class="muted small">Creates a simulated incoming call on this screen. It never places or receives a real call.</p>
+    <label>Caller name<input id="fname" value="Mum"></label>
+    <label>Start after<select id="fdelay"><option value="0">Now</option><option value="10">10 seconds</option><option value="30">30 seconds</option></select></label>
+    <button class="btn" onclick="startFake()">Schedule simulated call</button></div>`;
+}
+let fakeT=null;
+function startFake(){
+  const name=$('fname').value.trim()||'Caller';
+  const d=+$('fdelay').value;
+  clearTimeout(fakeT);
+  fakeT=setTimeout(()=>{
+    const ov=$('fake-overlay');
+    ov.innerHTML=`<div class="small">SIMULATED CALL - NOT A REAL CALL</div>
+      <div style="font-size:30px;font-weight:700">${esc(name)}</div><div>mobile · ringing…</div>
+      <button class="btn" onclick="closeFake()">Accept (simulated)</button>
+      <button class="btn ghost" style="color:#fff;border-color:#fff" onclick="closeFake()">Decline</button>
+      <button class="link" style="color:#fff" onclick="toast('Silent check-in to contact (simulated)')">Send silent check-in to a contact</button>`;
+    ov.classList.add('on');
+  },d*1000);
+  toast(d?`Simulated call in ${d} seconds`:'Simulated call starting');
+}
+function closeFake(){$('fake-overlay').classList.remove('on');}
+
+/* ================= PROFILE / TRUSTED CIRCLE ================= */
+function renderProfile(){
+  return `
+  <div class="card"><h3>Appearance & access</h3>
+    <div class="row"><span>Dark mode</span><button class="btn ghost" onclick="toggleSet('theme')">${S.theme==='dark'?'On':'Off'}</button></div>
+    <div class="row"><span>High-contrast emergency mode</span><button class="btn ghost" onclick="toggleSet('hc')">${S.hc?'On':'Off'}</button></div>
+    <div class="row"><span>${t('lang')}</span><select onchange="setUILang(this.value)" style="width:auto">${LANGS.map(l=>`<option value="${l.k}" ${(S.uilang||'en')===l.k?'selected':''}>${l.n}</option>`).join('')}</select></div>
+    <div class="row"><span>Translator language</span><span class="muted">${(LANGS.find(l=>l.k===S.lang)||LANGS[1]).n}</span></div>
+  </div>
+  <div class="card"><h3>Trusted Circle</h3>
+    <ul class="list">${S.contacts.map((c,i)=>`<li><div><b>${esc(c.name)}</b><br><small class="muted">${esc(c.phone)}</small></div>
+      <div><button class="link" onclick="toggleNotify(${i})">${c.notify?'Alerts: on':'Alerts: off'}</button> <button class="link" onclick="removeContact(${i})">Remove</button></div></li>`).join('')||'<li class="muted">No contacts</li>'}</ul>
+    <div class="row"><input id="cn" placeholder="Name"><input id="cp" placeholder="Phone"><button class="btn" onclick="addContact()">Add</button></div>
+    <p class="demo">Contacts are stored only in this browser. Alerts and live links are simulated.</p>
+  </div>
+  <div class="card"><h3>Privacy & data</h3>
+    <p class="muted small">Everything is kept in this browser's local storage and nothing is uploaded. Reset clears it.</p>
+    <button class="btn danger" onclick="resetDemo()">Reset demo data</button>
+  </div>`;
+}
+function toggleSet(k){
+  if(k==='theme') S.theme=S.theme==='dark'?'light':'dark';
+  if(k==='hc') S.hc=!S.hc;
+  save();applyTheme();refresh();
+}
+function toggleNotify(i){S.contacts[i].notify=!S.contacts[i].notify;save();refresh();}
+function removeContact(i){S.contacts.splice(i,1);save();refresh();}
+function addContact(){
+  const n=$('cn').value.trim(), p=$('cp').value.trim();
+  if(!n){toast('Enter a name');return;}
+  if(!/^\+?[\d\s]{8,15}$/.test(p)){toast('Enter a valid phone number');return;}
+  S.contacts.push({name:n,phone:p,notify:true});save();refresh();
+}
+function resetDemo(){
+  if(!confirm('Reset all demo data in this browser?')) return;
+  if(RT.watch!==null&&navigator.geolocation) navigator.geolocation.clearWatch(RT.watch);
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=DEFAULTS();applyTheme();show('home');toast('Demo data reset');
+}
+
+/* ================= CHILD SAFETY (preview) ================= */
+function renderChild(){
+  return `<div class="card"><h3>Child Safety</h3>
+    <p class="demo">Preview only. Parent-linked accounts, school geofences, child SOS and trusted-adult lists are planned and are not built in this prototype.</p></div>`;
+}
+
+/* ================= SAFE ROUTE (simulated data) ================= */
+const ROUTES=[
+  {n:'Fastest',min:8,light:60,public:40,assist:1,note:'Shortest path; passes two unlit lanes.'},
+  {n:'Better-lit',min:11,light:85,public:65,assist:2,note:'Main roads with working street lights.'},
+  {n:'Busier public',min:13,light:75,public:90,assist:3,note:'Through the market area with regular foot traffic.'},
+  {n:'Nearest assistance',min:12,light:70,public:70,assist:4,note:'Passes a police booth, a pharmacy and a hospital.'},
+  {n:'Accessible',min:14,light:80,public:70,assist:3,note:'Step-free footpaths, wide crossings.'}
+];
+function renderRoute(){
+  return `<div class="card"><h3>Safe Route Navigation</h3>
+    <p class="demo">Simulated route data for a fictional area. Scores are estimates from demo inputs, not verified safety information. No route is guaranteed safe.</p>
+    <p class="small muted">Data used in a real build: street lighting, public places, police and hospitals, public transport, verified community reports, time of day, recent alerts.</p></div>
+  ${ROUTES.map((r,i)=>`<div class="card"><div class="row" style="margin:0"><b>${r.n}</b><span class="badge">${r.min} min</span></div>
+    <div class="small">Lighting ${r.light}% · Public activity ${r.public}% · Assistance points ${r.assist}</div>
+    <small class="muted">${r.note}</small><br>
+    <small class="muted">Source: fictional demo data · Freshness: demo (not live) · Confidence: low</small><br>
+    <button class="btn ghost" onclick="pickRoute(${i})">Use this route (simulated)</button></div>`).join('')}
+    <p class="small">${esc(RT.routeMsg||'')}</p>`;
+}
+function pickRoute(i){RT.routeMsg=`Selected "${ROUTES[i].n}" (simulated). Navigation is not started in this prototype.`;refresh();}
+
+/* ================= SAFETY PULSE (simulated heatmap) ================= */
+function renderPulse(){
+  const cells=[];
+  for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+    const v=((x*7+y*13+3)%10)/9; cells.push({x,y,v});
+  }
+  return `<div class="card"><h3>Safety Pulse</h3>
+    <p class="demo">Fictional heatmap. Reports are unverified and shown for awareness only. Tap a cell for details.</p>
+    <svg viewBox="0 0 300 300" style="width:100%;border-radius:12px;background:var(--lav)">
+      ${cells.map(c=>`<rect x="${c.x*50+4}" y="${c.y*50+4}" width="42" height="42" rx="8" fill="#c62828" opacity="${(0.08+c.v*0.75).toFixed(2)}" style="cursor:pointer" onclick="pulseCell(${c.x},${c.y},${c.v.toFixed(2)})"/>`).join('')}
+    </svg>
+    <p class="small muted">Legend: lighter = fewer reports, darker = more reports.</p>
+    <p class="small">${esc(RT.pulseMsg||'Tap an area to see its demo summary.')}</p>
+  </div>`;
+}
+function pulseCell(x,y,v){
+  const reports=Math.round(+v*9), infra=Math.round(+v*3);
+  RT.pulseMsg=`Grid ${x+1}-${y+1}: ${reports} unverified community report(s), ${infra} unsafe-infrastructure report(s) (fictional). Verify before relying on this.`;
+  refresh();
+}
+
+/* ================= MEDICAL ID ================= */
+function renderMedical(){
+  const m=S.medical||{};
+  const opt=(list,v)=>list.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('');
+  return `<div class="card"><h3>Emergency Medical ID</h3>
+    <p class="demo">Stored only in this browser. You choose what is shown during an SOS.</p>
+    <div class="grid2">
+      <label>Blood group<select id="mbg">${opt(['Unknown','A+','A-','B+','B-','AB+','AB-','O+','O-'],m.bg||'Unknown')}</select></label>
+      <label>Preferred hospital<input id="mhosp" value="${esc(m.hosp||'')}" placeholder="Demo: Sample Hospital - Emergency"></label>
+    </div>
+    <label>Allergies<input id="mall" value="${esc(m.all||'')}"></label>
+    <label>Medical conditions<input id="mcond" value="${esc(m.cond||'')}"></label>
+    <label>Emergency medications<input id="mmed" value="${esc(m.med||'')}"></label>
+    <label class="inl"><input type="checkbox" id="mshare" ${m.share?'checked':''}> Include this information in SOS alerts to trusted contacts (simulated)</label>
+    <button class="btn" onclick="saveMedical()">Save medical ID</button>
+    <p class="small">${esc(RT.medMsg||'')}</p></div>
+    <div class="card"><h4>First-aid basics (general guidance)</h4><ul class="small muted">
+      <li>Call 112 first for any serious injury or unconsciousness.</li>
+      <li>Do not give food or drink to someone who is unconscious.</li>
+      <li>If someone is bleeding heavily, apply firm pressure with clean cloth.</li></ul>
+      <p class="demo">Educational only. Follow instructions from trained responders.</p></div>`;
+}
+function saveMedical(){
+  S.medical={bg:$('mbg').value,hosp:$('mhosp').value.trim(),all:$('mall').value.trim(),cond:$('mcond').value.trim(),med:$('mmed').value.trim(),share:$('mshare').checked};
+  save();RT.medMsg='Medical ID saved on this device.';refresh();
+}
+
+/* ================= RECOVERY CENTRE ================= */
+function renderRecovery(){
+  const j=S.journal||[];
+  return `<div class="card"><h3>Recovery Centre</h3>
+    <p class="muted small">A private space after a difficult experience. Nothing is shared, and you never have to write about anything you don't want to.</p>
+    <h4>Grounding exercise (5-4-3-2-1)</h4>
+    <ul class="small">
+      <li>Name 5 things you can see.</li><li>Name 4 things you can feel.</li><li>Name 3 things you can hear.</li><li>Name 2 things you can smell.</li><li>Name 1 thing you can taste, then breathe slowly.</li></ul>
+    <h4>Private journal</h4>
+    <textarea id="jtxt" rows="3" placeholder="Write only what you want to."></textarea>
+    <button class="btn" onclick="addJournal()">Save entry</button>
+    ${j.slice().reverse().map(e=>`<div class="card item"><small class="muted">${fmt(e.at)}</small><p class="pre small">${esc(e.text)}</p><button class="link" onclick="delJournal('${e.id}')">Delete</button></div>`).join('')}
+    </div>
+    <div class="card"><h4>Support (verify before contacting)</h4>
+      <ul class="small"><li>Tele-MANAS (mental health support, government of India): 14416</li><li>Women helpline: 1091 / 181</li></ul>
+      <p class="demo">Helpline details should be confirmed locally. Shelter does not share your journal.</p></div>`;
+}
+function addJournal(){
+  const v=$('jtxt').value.trim(); if(!v) return;
+  S.journal=S.journal||[]; S.journal.push({id:Math.random().toString(36).slice(2,9),at:new Date().toISOString(),text:v});
+  save();refresh();
+}
+function delJournal(id){S.journal=(S.journal||[]).filter(e=>e.id!==id);save();refresh();}
+
+/* ================= LEGAL ASSISTANT (general information) ================= */
+function renderLegal(){
+  const items=S.evidence.length;
+  return `<div class="card"><h3>Legal Assistant</h3>
+    <p class="demo">General information only, not legal advice. Laws and procedures vary by place. For advice, contact a qualified lawyer or legal aid service.</p>
+    <ul class="small">
+      <li><b>Workplace harassment:</b> The Sexual Harassment of Women at Workplace Act, 2013 requires an Internal Committee in organisations with 10 or more employees.</li>
+      <li><b>Domestic violence:</b> The Protection of Women from Domestic Violence Act, 2005 provides protection orders and other reliefs.</li>
+      <li><b>Online harassment:</b> Report at cybercrime.gov.in or call 1930 for financial fraud.</li>
+      <li><b>Police complaints:</b> You can file an FIR at a police station. A zero FIR can be filed at any station, and it is transferred to the right one.</li>
+    </ul></div>
+    <div class="card"><h4>Incident summary</h4>
+      <p class="small">Builds a plain-text summary from your ${items} vault item(s). Use it to organise your facts before you speak to a lawyer or the police.</p>
+      <button class="btn" onclick="buildSummary()">Generate summary</button>
+      <textarea id="lsum" rows="8" readonly style="font-family:ui-monospace,monospace;font-size:12px;display:${RT.lsum?'block':'none'}">${esc(RT.lsum||'')}</textarea>
+    </div>`;
+}
+function buildSummary(){
+  const items=S.evidence.slice().sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  RT.lsum=`INCIDENT SUMMARY (demo, generated ${fmt(new Date())})\n`+
+    (items.length?items.map((i,n)=>`${n+1}. ${fmt(i.createdAt)} - ${i.title}\n   ${i.body.replace(/\n/g,'\n   ')}`).join('\n'):'No vault items yet.');
+  refresh();
+}
+
+/* ================= SAFETY ACADEMY ================= */
+const ACAD=[
+  {q:'A stranger keeps standing too close in a queue. What is a good first step?',o:['Move to a different spot and stay near staff or other people','Ignore it and stay put','Confront them loudly'],a:0,b:'Academy: Trust your instincts and create distance.'},
+  {q:'Someone online asks for your OTP "to verify your account". What should you do?',o:['Share it quickly','Never share an OTP; verify through the official number you already have','Share only the last 3 digits'],a:1,b:'Academy: No genuine organisation needs your OTP.'},
+  {q:'Before a cab ride, which step helps most?',o:['Share the trip and vehicle details with a trusted contact','Post the ride on social media','Give the driver your PIN'],a:0,b:'Academy: Sharing the trip details is a simple, strong habit.'}
+];
+function renderAcademy(){
+  const ac=S.academy||{done:0,badges:[]};
+  return `<div class="card"><h3>Safety Academy</h3>
+    <p class="small muted">Badges earned: ${ac.badges.length?ac.badges.join(', '):'none yet'}</p>
+    <p class="small">Lessons completed: ${ac.done} of ${ACAD.length}</p></div>
+  ${ACAD.map((q,qi)=>`<div class="card"><p><b>${q.q}</b></p>
+    ${q.o.map((o,oi)=>`<button class="btn ghost" style="display:block;width:100%;margin:6px 0;text-align:left" onclick="academyAns(${qi},${oi})">${esc(o)}</button>`).join('')}
+    ${RT.acad?.[qi]?`<p class="small">${esc(RT.acad[qi])}</p>`:''}</div>`).join('')}`;
+}
+function academyAns(qi,oi){
+  const q=ACAD[qi]; const ok=oi===q.a;
+  RT.acad=RT.acad||{}; RT.acad[qi]=(ok?'Correct. ':'Not quite. ')+q.b;
+  if(ok){
+    S.academy=S.academy||{done:0,badges:[]};
+    const key='q'+qi;
+    if(!S.academy.passed) S.academy.passed=[];
+    if(!S.academy.passed.includes(key)){
+      S.academy.passed.push(key); S.academy.done=S.academy.passed.length;
+      if(S.academy.done===ACAD.length&&!S.academy.badges.includes('Prepared Pro')) S.academy.badges.push('Prepared Pro');
+      if(S.academy.done>=1&&!S.academy.badges.includes('First Lesson')) S.academy.badges.push('First Lesson');
+      save();
+    }
+  }
+  refresh();
+}
+
+/* ================= EMERGENCY DRILL (never contacts services) ================= */
+function renderDrill(){
+  const ds=[['sos','Practise SOS activation'],['voice','Practise secret phrase detection'],['checkin','Practise a missed check-in'],['live','Practise live route sharing']];
+  return `<div class="card" style="border:2px dashed var(--amber)"><h3>Emergency Drill</h3>
+    <p class="demo"><b>DRILL MODE.</b> Every drill is labelled and simulated. No real emergency services or contacts are ever contacted.</p></div>
+  ${ds.map(([k,l])=>`<div class="card"><div class="row" style="margin:0"><b>${l}</b><button class="btn ghost" onclick="runDrill('${k}')">Start drill</button></div></div>`).join('')}
+  <p class="small">${esc(RT.drillMsg||'')}</p>`;
+}
+function runDrill(k){
+  if(k==='sos'||k==='voice'){
+    RT.drillMsg='DRILL: opening SOS workflow in simulated mode.';
+    activateSOS('silent',k==='voice'?'DRILL - secret phrase (simulated)':'DRILL - manual SOS (simulated)');
+    return;
+  }
+  if(k==='checkin'){RT.drillMsg='DRILL: a missed check-in is simulated. Start a journey in the Journey tab, then use "Fast-forward check-in".';refresh();return;}
+  if(k==='live'){RT.drillMsg='DRILL: open Journey and start live route sharing. The link stays a demo address.';refresh();}
+}
+
+/* ================= DUAL CODE (normal and duress PIN) ================= */
+const enc=s=>new TextEncoder().encode(s);
+function renderPin(){
+  return `<div class="card"><h3>Dual Code</h3>
+    <p class="demo">Set a normal PIN and a separate duress PIN. Entering the duress PIN discreetly starts SOS. In this demo the alert is simulated and labelled.</p>
+    <label>Normal PIN (4-6 digits)<input id="pn" type="password" inputmode="numeric" maxlength="6"></label>
+    <label>Duress PIN (4-6 digits, must differ)<input id="pd" type="password" inputmode="numeric" maxlength="6"></label>
+    <button class="btn" onclick="setPins()">Save PINs</button>
+    <p class="small">${S.pinHash?'Normal PIN is set.':'No PIN set yet.'} ${S.duressHash?'Duress PIN is set.':'Duress PIN not set.'}</p>
+    <hr>
+    <label>Test entry<input id="pt" type="password" inputmode="numeric" maxlength="6"></label>
+    <button class="btn ghost" onclick="testPin()">Test entry</button>
+    <p class="small">${esc(RT.pinMsg||'')}</p></div>`;
+}
+async function setPins(){
+  const n=$('pn').value.trim(), d=$('pd').value.trim();
+  if(!/^\d{4,6}$/.test(n)||!/^\d{4,6}$/.test(d)){toast('PINs must be 4-6 digits');return;}
+  if(n===d){toast('Duress PIN must be different');return;}
+  S.pinHash=await sha256(enc(n)); S.duressHash=await sha256(enc(d)); save();
+  RT.pinMsg='PINs saved (stored as hashes).'; refresh();
+}
+async function testPin(){
+  const v=$('pt').value.trim(); if(!v) return;
+  const h=await sha256(enc(v));
+  if(S.duressHash&&h===S.duressHash){
+    RT.pinMsg='[DEMO] Duress PIN accepted. Silent SOS simulated; the screen looks normal in real use.';
+    activateSOS('silent','Duress PIN (simulated)');
+  } else if(S.pinHash&&h===S.pinHash){
+    RT.pinMsg='Normal PIN accepted.'; refresh();
+  } else {
+    RT.pinMsg='Incorrect PIN.'; refresh();
+  }
+}
+
+/* ================= SAFE HANDOVER (OTP for child pickup) ================= */
+function renderHandover(){
+  const h=S.handover;
+  return `<div class="card"><h3>Safe Handover</h3>
+    <p class="demo">Simulated. A real build sends the code to the guardian's verified phone and adds QR verification. This demo does not generate a QR code.</p>
+    ${h?`<p>Code for <b>${esc(h.child)}</b> · expires ${fmt(h.expires)}</p>
+    <p class="small muted">Demo code (shown here only): <b class="mono">${esc(h.code)}</b></p>`:'<p class="muted small">No handover code created.</p>'}
+    <label>Child's name<input id="hc" value="${esc(h?.child||'')}"></label>
+    <button class="btn" onclick="makeCode()">Create 10-minute code</button></div>
+    <div class="card"><h4>Verify pickup</h4>
+    <label>Person collecting<input id="hp"></label>
+    <label>Code<input id="hcode" inputmode="numeric" maxlength="6"></label>
+    <button class="btn" onclick="verifyCode()">Verify</button>
+    <p class="small">${esc(RT.handMsg||'')}</p></div>`;
+}
+function makeCode(){
+  const child=$('hc').value.trim(); if(!child){toast('Enter the child\'s name');return;}
+  const a=new Uint32Array(1); crypto.getRandomValues(a);
+  const code=String(a[0]%900000+100000);
+  S.handover={child,code,expires:new Date(Date.now()+10*60000).toISOString(),log:[]};
+  save();RT.handMsg='';refresh();
+}
+function verifyCode(){
+  const h=S.handover; if(!h){toast('Create a code first');return;}
+  const who=$('hp').value.trim(), code=$('hcode').value.trim();
+  const expired=Date.now()>Date.parse(h.expires);
+  let res;
+  if(expired) res='Expired. Create a new code.';
+  else if(code!==h.code) res='Code does not match. Pickup not verified.';
+  else if(!who) res='Enter the name of the person collecting.';
+  else { res=`Verified (simulated): ${who} collected ${h.child}.`; h.log.push({at:new Date().toISOString(),who}); save(); }
+  RT.handMsg=res; refresh();
+}
+
+/* ================= SHELTER SHADOW (flagship status view) ================= */
+function renderShadow(){
+  const rows=[
+    ['Journey guardian', S.journey?.active?`Active · ${S.journey.state}`:'Not running'],
+    ['Live route sharing', S.live?.active?'Active (demo link)':'Off'],
+    ['Voice guardian', S.phrases.length?`${S.phrases.length} phrase(s) armed`:'Not set up'],
+    ['Check-ins', S.journey?.active?`Next: ${countdown(S.journey.next)}`:'Not scheduled'],
+    ['SOS', S.sos?.active?'ACTIVE':'Standby']
+  ];
+  return `<style>
+    @keyframes shieldPulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.06);opacity:1}}
+    @keyframes ring{0%{stroke-dashoffset:300}100%{stroke-dashoffset:0}}
+    .shield{animation:shieldPulse 2.4s ease-in-out infinite;transform-origin:center}
+    .ringp{stroke-dasharray:300;animation:ring 2.2s ease-out forwards}
+  </style>
+  <div class="card center" style="background:linear-gradient(160deg,var(--lav),var(--pink))">
+    <svg class="shield" viewBox="0 0 200 220" width="180" aria-label="Protective shield">
+      <path d="M100 10 L185 40 V110 C185 160 150 195 100 212 C50 195 15 160 15 110 V40 Z" fill="#5b2a86" opacity=".9"/>
+      <path class="ringp" d="M100 30 L165 55 V110 C165 150 137 178 100 192 C63 178 35 150 35 110 V55 Z" fill="none" stroke="#fdeaf3" stroke-width="6"/>
+      <text x="100" y="125" text-anchor="middle" fill="#fff" font-size="26" font-weight="700">SHADOW</text>
+    </svg>
+    <h3>SHELTER Shadow</h3>
+    <p class="muted small">Your protective companion. It shows what is guarding you right now.</p>
+  </div>
+  <div class="card"><h4>Live safety indicators</h4><ul class="list">
+    ${rows.map(([k,v])=>`<li><span>${k}</span><span class="badge ${v==='ACTIVE'?'red':v.startsWith('Not')||v==='Off'||v==='Standby'?'':'green'}">${v}</span></li>`).join('')}
+  </ul>
+  <div class="grid2" style="margin-top:10px">
+    <button class="btn" onclick="show('journey')">Open Journey</button>
+    <button class="btn ghost" onclick="show('voice')">Open Voice Guardian</button>
+  </div></div>
+  <p class="demo">Simulated view. It summarises existing features; hardware and background protection need a native build.</p>`;
+}
+
+/* ================= FEATURE HUB (36 features, honest status) ================= */
+const FEATURES=[
+ ['Smart SOS','Prototype','sos'],['AI Voice Guardian','Prototype','voice'],['AI Emergency Translator','Prototype','translate'],['SHELTER Shadow','Prototype','shadow'],
+ ['AI Safety Friend','Prototype','ai'],['Safety Snap (driver & cab)','Prototype','snap'],['Evidence Capsule','Prototype (no encryption)','vault'],['Journey Guardian','Prototype','journey'],
+ ['Safe Route Navigation','Simulated','route'],['Women Helping Women','Prototype','community'],['Child Safety','Preview','child'],['Safe Handover','Simulated','handover'],
+ ['SHELTER Mesh (Bluetooth relay)','Planned - native','features'],['Dual Code','Prototype','pin'],['SHELTER Ring / wearables','Planned - native','features'],['Walk With Me','Planned','features'],
+ ['SHELTER Lens (AR navigation)','Planned - native','features'],['Safety Pulse heatmap','Simulated','pulse'],['Sister Circle volunteers','Planned','features'],['Fake Call','Prototype','fake'],
+ ['Safe Meeting Mode','Planned','features'],['AI Risk Detection','Planned','features'],['Offline Safety','Planned - native','features'],['Low Battery Mode','Planned - native','features'],
+ ['Trusted Circle','Prototype','profile'],['Nearby Help','Simulated','nearby'],['Cyber Safety Guardian','Planned','features'],['Campus Safety','Planned','features'],
+ ['Medical ID','Prototype','medical'],['Legal Assistant','Prototype','legal'],['Recovery Centre','Prototype','recovery'],['Discreet Mode','Planned','features'],
+ ['Safety Academy','Prototype','academy'],['Emergency Drill','Prototype','drill'],['Admin Dashboard','Planned','features'],['Privacy Dashboard','Planned - partial (local-only data)','profile']
+];
+function renderFeatures(){
+  return `<div class="card"><h3>All 36 features</h3>
+    <p class="demo">Status is shown honestly. "Simulated" and "Preview" work in the browser with fictional data. "Planned" items are not built.</p></div>
+  <div class="card"><ul class="list small">${FEATURES.map((f,i)=>`<li><span>${i+1}. ${esc(f[0])}</span><span>${f[2]!=='features'?`<button class="link" onclick="show('${f[2]}')">${esc(f[1])}</button>`:`<span class="badge">${esc(f[1])}</span>`}</span></li>`).join('')}</ul></div>`;
+}
+
+/* ================= INIT ================= */
+applyTheme();
+applyLang();
+show('home');
+</script>
+</body>
+</html>
